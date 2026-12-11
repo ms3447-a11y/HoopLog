@@ -1,0 +1,100 @@
+
+require('dotenv').config();
+
+const express = require('express');
+const oracledb = require('oracledb');
+const bcrypt = require('bcryptjs');
+
+const app = express();
+
+app.use(express.json());
+
+// Oracle database connection settings
+const dbConfig = {
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    connectString: process.env.DB_CONNECT
+};
+
+// Test endpoint
+app.get('/api/test', (req, res) => {
+    res.json({
+        message: 'HoopLog backend is running!'
+    });
+});
+
+// User registration endpoint
+app.post('/api/register', async (req, res) => {
+    const { username, password } = req.body || {};
+
+    // Validate user input
+    if (
+        typeof username !== 'string' ||
+        username.length < 3 ||
+        username.length > 50 ||
+        typeof password !== 'string' ||
+        password.length < 8
+    ) {
+        return res.status(400).json({
+            error: 'Invalid username or password'
+        });
+    }
+
+    let conn;
+
+    try {
+        // Hash password using bcrypt
+        const hash = await bcrypt.hash(password, 12);
+
+        // Connect to Oracle database
+        conn = await oracledb.getConnection(dbConfig);
+
+        // Store username and hashed password
+        await conn.execute(
+            `INSERT INTO users (username, password_hash)
+             VALUES (:username, :hash)`,
+            {
+                username: username,
+                hash: hash
+            },
+            {
+                autoCommit: true
+            }
+        );
+
+        return res.status(201).json({
+            message: 'Account created successfully'
+        });
+
+    } catch (err) {
+
+        // Handle duplicate usernames
+        if (err.errorNum === 1) {
+            return res.status(409).json({
+                error: 'Username already taken'
+            });
+        }
+
+        console.error('Registration error:', err);
+
+        return res.status(500).json({
+            error: 'Server error'
+        });
+
+    } finally {
+        if (conn) {
+            try {
+                await conn.close();
+            } catch (closeError) {
+                console.error('Database connection close error:', closeError);
+            }
+        }
+    }
+});
+
+// Start backend server
+const PORT = 3000;
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`HoopLog backend listening on port ${PORT}`);
+});
