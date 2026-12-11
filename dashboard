@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - HoopLog</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html">HoopLog</a>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="login.html">Log out</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Your dashboard</h1>
+
+    <section>
+      <h2>Find a drill</h2>
+      <form action="/api/drills" method="get">
+        <label for="drill-name">Name</label>
+        <input type="text" id="drill-name" name="name">
+
+        <label for="drill-skill">Skill</label>
+        <select id="drill-skill" name="skill">
+          <option value="">Any skill</option>
+          <option value="shooting">Three-point shooting</option>
+          <option value="ball-handling">Ball handling</option>
+        </select>
+
+        <label for="drill-difficulty">Difficulty</label>
+        <select id="drill-difficulty" name="difficulty">
+          <option value="">Any difficulty</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+
+        <button type="submit">Search drills</button>
+      </form>
+
+      <ul>
+        <li>Five-spot shooting (three-point shooting, intermediate)</li>
+        <li>Two-ball dribbling (ball handling, beginner)</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Log a session</h2>
+      <form action="/api/sessions" method="post">
+        <label for="log-date">Date</label>
+        <input type="date" id="log-date" name="date" required>
+
+        <label for="log-type">Type</label>
+        <select id="log-type" name="type">
+          <option value="practice">Practice</option>
+          <option value="pickup">Pickup game</option>
+        </select>
+
+        <label for="log-made">Three-pointers made</label>
+        <input type="number" id="log-made" name="made" min="0" value="0">
+
+        <label for="log-attempted">Three-pointers attempted</label>
+        <input type="number" id="log-attempted" name="attempted" min="0" value="0">
+
+        <label for="log-notes">Notes</label>
+        <textarea id="log-notes" name="notes" rows="3"></textarea>
+
+        <button type="submit">Save session</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Recent sessions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>3PT</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-04</td>
+            <td>Practice</td>
+            <td>12 / 30</td>
+            <td>Five-spot shooting</td>
+            <td><button type="button">Edit</button> <button type="button">Delete</button></td>
+          </tr>
+          <tr>
+            <td>2026-12-02</td>
+            <td>Pickup game</td>
+            <td>3 / 8</td>
+            <td>Played 3 games</td>
+            <td><button type="button">Edit</button> <button type="button">Delete</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
