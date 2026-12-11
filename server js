@@ -1,0 +1,66 @@
+require('dotenv').config();
+const express = require('express');
+const oracledb = require('oracledb');
+const bcrypt = require('bcryptjs');
+
+const app = express();
+app.use(express.json());
+const dbConfig = {
+user: process.env.DB_USER,
+password: process.env.DB_PASSWORD,
+connectString: process.env.DB_CONNECT, // e.g. 192.168.94.x:1521/FREEPDB1
+};
+
+app.post('/api/register', async (req, res) => {
+const { username, password } = req.body || {};
+
+if (
+typeof username !== 'string' ||
+username.length < 3 ||
+username.length > 50 ||
+typeof password !== 'string' ||
+password.length < 8
+) {
+return res.status(400).json({
+error: 'Invalid username or password'
+});
+}
+
+let conn;
+
+try {
+const hash = await bcrypt.hash(password, 12);
+
+conn = await oracledb.getConnection(dbConfig);
+
+await conn.execute(
+  'INSERT INTO users (username, password_hash) VALUES (:username, :hash)',
+  { username, hash },
+  { autoCommit: true }
+);
+
+return res.status(201).json({
+  message: 'Account created'
+});
+} catch (err) {
+if (err.errorNum === 1) {
+return res.status(409).json({
+error: 'Username already taken'
+});
+}
+
+console.error(err);
+
+return res.status(500).json({
+  error: 'Server error'
+});
+} finally {
+if (conn) {
+await conn.close();
+}
+}
+});
+
+app.listen(3000, '0.0.0.0', () => {
+console.log('Back end listening on port 3000');
+});
